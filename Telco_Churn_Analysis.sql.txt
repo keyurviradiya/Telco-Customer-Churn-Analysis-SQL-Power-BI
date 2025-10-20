@@ -1,0 +1,105 @@
+USE telco_churn;
+
+-- 1. Total customers
+SELECT COUNT(*) AS total_customers 
+FROM telco_customers;
+
+-- 2. Churn distribution
+SELECT 
+    Churn, 
+    COUNT(*) AS count, 
+    ROUND(COUNT(*) * 100.0 / total_count.total_customers, 2) AS percent
+FROM telco_customers, 
+     (SELECT COUNT(*) AS total_customers FROM telco_customers) AS total_count
+GROUP BY Churn;
+
+-- 3. Average tenure, monthly & total charges
+SELECT 
+    ROUND(AVG(tenure), 2) AS avg_tenure,
+    ROUND(AVG(MonthlyCharges), 2) AS avg_monthly_charges,
+    ROUND(AVG(TotalCharges), 2) AS avg_total_charges
+FROM telco_customers;
+
+
+-- 4. Churn by gender
+SELECT gender, 
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY gender;
+
+-- 5. Churn by senior citizens
+SELECT SeniorCitizen,
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY SeniorCitizen;
+
+-- 6. Churn by Internet Service Type
+SELECT InternetService,
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY InternetService
+ORDER BY churn_rate DESC;
+
+-- 7. Churn by Contract Type
+SELECT Contract,
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY Contract
+ORDER BY churn_rate DESC;
+
+-- 8. Churn by Payment Method
+SELECT PaymentMethod,
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY PaymentMethod
+ORDER BY churn_rate DESC;
+
+-- 9. Paperless Billing impact
+SELECT PaperlessBilling,
+       COUNT(*) AS total_customers,
+       SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+       ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY PaperlessBilling;
+
+-- 10. Average Monthly Charges by Churn
+SELECT Churn,
+       ROUND(AVG(MonthlyCharges), 2) AS avg_monthly_charges,
+       ROUND(AVG(TotalCharges), 2) AS avg_total_charges,
+       ROUND(AVG(tenure), 2) AS avg_tenure
+FROM telco_customers
+GROUP BY Churn;
+
+-- 11. Customer segment based on tenure
+SELECT 
+    CASE 
+        WHEN tenure <= 12 THEN '0-1 year'
+        WHEN tenure BETWEEN 13 AND 24 THEN '1-2 years'
+        WHEN tenure BETWEEN 25 AND 48 THEN '2-4 years'
+        ELSE '4+ years'
+    END AS tenure_group,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+    ROUND(SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS churn_rate
+FROM telco_customers
+GROUP BY tenure_group
+ORDER BY churn_rate DESC;
+
+-- 12. Key KPIs
+SELECT 
+    (SELECT COUNT(*) FROM telco_customers) AS total_customers,
+    (SELECT COUNT(*) FROM telco_customers WHERE Churn = 'Yes') AS churned_customers,
+    ROUND((SELECT COUNT(*) FROM telco_customers WHERE Churn = 'Yes') * 100.0 / COUNT(*), 2) AS churn_rate,
+    ROUND(AVG(MonthlyCharges), 2) AS avg_monthly_charge,
+    ROUND(AVG(tenure), 2) AS avg_tenure
+FROM telco_customers;
